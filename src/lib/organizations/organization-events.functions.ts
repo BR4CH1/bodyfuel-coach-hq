@@ -93,7 +93,7 @@ export const upsertOrgEvent = createServerFn({ method: "POST" })
       opponent: data.opponent ?? null,
       location: data.location ?? null,
       competition: data.competition ?? null,
-      metadata: (data.metadata ?? {}) as Json,
+      metadata: (data.metadata ?? {}) as NonNullable<Json>,
       source: data.source ?? "manual",
       created_by: context.userId,
     };
