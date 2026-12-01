@@ -966,7 +966,9 @@ export function PlanContentView({ clientId, planType }: Props) {
                 // Wenn Name "Frühstück: Rührei mit …" → Slot als Kategorie, Rest als Titel
                 const colonIdx = effName.indexOf(":");
                 const slotName = colonIdx > 0 ? effName.slice(0, colonIdx).trim() : effName;
-                const title = colonIdx > 0 ? effName.slice(colonIdx + 1).trim() : effName;
+                const rawTitle = colonIdx > 0 ? effName.slice(colonIdx + 1).trim() : effName;
+                // Aus alten Plänen übernommene Namen tragen teils noch "Tag 1 · Mo 16.11 — Snack 1:" davor.
+                const title = rawTitle.replace(/^(?:Tag\s*\d+[^—:]*—\s*[^:]+:\s*)+/u, "").trim();
                 return {
                   id: m.id,
                   slotName,
@@ -980,7 +982,8 @@ export function PlanContentView({ clientId, planType }: Props) {
                   imageStatus: ov?.image_url ? "ready" : m.image_status,
                   isTracked: !!tracked[m.id],
                   busy: togglingId === m.id,
-                  hasRecipe: !!effDescription,
+                  // Rezept wird bei Bedarf aus den Zutaten erstellt – auch ohne Beschreibung.
+                  hasRecipe: !ov || !!effDescription,
                   canSwap: canTrack && !ov && !!m.kcal && !!m.protein_g && !!m.carbs_g && !!m.fat_g,
                   hasOverride: !!ov,
                 };
